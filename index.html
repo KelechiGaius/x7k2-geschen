@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Don't Get Caught 10 Fantasies for Two</title>
+<style>
+:root{--bg1:#3a0714;--bg2:#6b0f27;--gold:#e8c27a;--gold2:#f6e2b0;--card:rgba(255,235,200,.07);--line:rgba(232,194,122,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--bg2) 0%,var(--bg1) 60%,#1f040b 100%) fixed;color:var(--gold2);font-family:Georgia,"Times New Roman",serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:28px 18px 160px}
+.hero{text-align:center;padding:18px 0 8px}
+.orn{font-size:13px;letter-spacing:.5em;color:var(--gold);opacity:.8}
+h1{font-weight:normal;font-style:italic;font-size:clamp(34px,9vw,54px);line-height:1.05;margin:.35em 0 .1em;color:var(--gold2);text-shadow:0 2px 24px rgba(232,194,122,.35)}
+.sub{letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+.frame{margin:22px auto 6px;max-width:520px;border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card);backdrop-filter:blur(4px);text-align:center;font-style:italic;line-height:1.55}
+.frame b{display:block;font-style:normal;font-weight:normal;margin-top:.6em;color:var(--gold)}
+.list{margin:26px 0 0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:14px;padding:13px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;transition:.18s}
+.list li:hover{background:rgba(255,235,200,.13)}
+.list li.on{background:linear-gradient(135deg,rgba(232,194,122,.28),rgba(232,194,122,.1));border-color:var(--gold)}
+.num{flex:0 0 40px;height:40px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-style:italic;color:var(--gold)}
+.list li.on .num{background:var(--gold);color:#3a0714}
+.t{flex:1;font-size:18px;line-height:1.2}
+.t small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);opacity:.85;margin-bottom:3px}
+.d{font-size:13px;color:var(--gold);opacity:.8;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(180deg,rgba(40,5,14,.0),rgba(28,4,10,.94) 22%);padding:22px 14px calc(14px + env(safe-area-inset-bottom))}
+.bar .in{max-width:680px;margin:0 auto;border:1px solid var(--line);border-radius:22px;background:rgba(40,6,16,.92);padding:12px 16px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.now{text-align:center;font-style:italic;font-size:16px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:rgba(232,194,122,.28);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold);border:0}
+.ctl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:8px}
+.ctl button{background:none;border:1px solid var(--line);color:var(--gold2);width:46px;height:46px;border-radius:50%;font-size:18px;cursor:pointer}
+.ctl button.p{width:60px;height:60px;background:var(--gold);color:#3a0714;border-color:var(--gold);font-size:22px}
+.ctl button:active{transform:scale(.95)}
+.foot{text-align:center;margin-top:26px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);opacity:.7}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <div class="hero">
+    <div class="orn">✦ ✦ ✦</div>
+    <h1>Don't Get Caught</h1>
+    <div class="sub">10 Fantasies for Two</div>
+    <div class="frame" id="dedic">Für dich, mein Schatz.<br>Zehn Geschichten, nur für dich gesprochen.<b>Frohe Weihnachten ♥</b></div>
+  </div>
+  <ul class="list" id="list"></ul>
+  <div class="foot">Nur für uns zwei</div>
+</div>
+<div class="bar"><div class="in">
+  <div class="now" id="now">Wähle eine Szene</div>
+  <div class="seek"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="tot">0:00</span></div>
+  <div class="ctl"><button id="prev" aria-label="Zurück">⏮</button><button id="play" class="p" aria-label="Abspielen">▶</button><button id="next" aria-label="Weiter">⏭</button></div>
+</div></div>
+<audio id="a" preload="metadata"></audio>
+<script>
+const U=p=>p;
+const S=[
+ [1,"Das Geheimnis unter der Decke","audio/01.mp3"],
+ [2,"Überraschung mit Augenbinde","audio/02.mp3"],
+ [3,"Spiegel am Weihnachtsabend","audio/03.mp3"],
+ [4,"Heimfahrt mit Zwischenstopp","audio/04.mp3"],
+ [5,"Massage Hot and Cold","audio/05.mp3"],
+ [6,"Christmas Cake","audio/06.mp3"],
+ [7,"Vor der Haustür","audio/07.mp3"],
+ [8,"Silvester Countdown","audio/08.mp3"],
+ [9,"Zusammen duschen","audio/09.mp3"],
+ [10,"Das Möbelhaus","audio/11.mp3"]
+];
+const a=document.getElementById('a'),L=document.getElementById('list'),$=id=>document.getElementById(id);
+let i=-1;
+const fmt=s=>{if(!isFinite(s))return"0:00";s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+S.forEach((s,k)=>{const li=document.createElement('li');li.innerHTML=`<div class="num">${s[0]}</div><div class="t"><small>Szene ${s[0]}</small>${s[1]}</div><div class="d" id="d${k}"></div>`;li.onclick=()=>load(k,true);L.appendChild(li);
+ const t=new Audio();t.preload='metadata';t.src=U(s[2]);t.onloadedmetadata=()=>{$('d'+k).textContent=fmt(t.duration)}});
+function load(k,go){i=k;a.src=U(S[k][2]);[...L.children].forEach((c,j)=>c.classList.toggle('on',j===k));$('now').textContent="Szene "+S[k][0]+" · "+S[k][1];
+ if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:S[k][1],artist:"Don't Get Caught",album:"10 Fantasies for Two"})}
+ if(go)a.play()}
+function toggle(){if(i<0){load(0,true);return}a.paused?a.play():a.pause()}
+$('play').onclick=toggle;$('next').onclick=()=>load(Math.min(S.length-1,i+1),true);$('prev').onclick=()=>{if(a.currentTime>3)a.currentTime=0;else load(Math.max(0,i-1),true)};
+a.onplay=()=>$('play').textContent="❚❚";a.onpause=()=>$('play').textContent="▶";
+a.onended=()=>{if(i<S.length-1)load(i+1,true)};
+a.ontimeupdate=()=>{$('cur').textContent=fmt(a.currentTime);$('tot').textContent=fmt(a.duration);if(a.duration)$('seek').value=a.currentTime/a.duration*1000};
+$('seek').oninput=e=>{if(a.duration)a.currentTime=e.target.value/1000*a.duration};
+if('mediaSession'in navigator){navigator.mediaSession.setActionHandler('nexttrack',()=>$('next').click());navigator.mediaSession.setActionHandler('previoustrack',()=>$('prev').click())}
+// Schnee
+const c=$('snow'),x=c.getContext('2d');let W,H,F=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+for(let n=0;n<60;n++)F.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.6,v:Math.random()*.6+.25,d:Math.random()*6});
+(function f(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,244,220,.6)";F.forEach(p=>{p.y+=p.v;p.x+=Math.sin((p.y+p.d)/40)*.4;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x%W,p.y,p.r,0,7);x.fill()});requestAnimationFrame(f)})();
+</script>
+</body>
+</html>
